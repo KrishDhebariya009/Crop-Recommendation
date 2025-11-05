@@ -1,0 +1,49 @@
+{
+    "state": {
+        "0": "andhra pradesh",
+        "1": "assam",
+        "2": "bihar",
+        "3": "chhattisgarh",
+        "4": "gujarat",
+        "5": "haryana",
+        "6": "himachal pradesh",
+        "7": "jharkhand",
+        "8": "karnataka",
+        "9": "kerala",
+        "10": "madhya pradesh",
+        "11": "maharashtra",
+        "12": "odisha",
+        "13": "punjab",
+        "14": "rajasthan",
+        "15": "tamil nadu",
+        "16": "telangana",
+        "17": "uttar pradesh",
+        "18": "uttarakhand",
+        "19": "west bengal"
+    },
+    "crop": {
+        "0": "bajra (pearl millet)",
+        "1": "cabbage",
+        "2": "cauliflower",
+        "3": "chickpea (gram)",
+        "4": "maize",
+        "5": "onion",
+        "6": "paddy (rice)",
+        "7": "pigeonpea (arhar)",
+        "8": "potato",
+        "9": "sorghum (jowar)",
+        "10": "soybean",
+        "11": "tomato",
+        "12": "wheat"
+    },
+    "season": {
+        "0": "kharif",
+        "1": "rabi"
+    },
+    "recommended_storage": {
+        "0": "Cold storage",
+        "1": "No storage/Cold chain",
+        "2": "Ventilated/Cold storage",
+        "3": "Warehouse/Silo"
+    }
+}

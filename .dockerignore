@@ -1,0 +1,12 @@
+__pycache__/
+venv/
+.env
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+.git
+.gitignore
+Dockerfile
+README.md

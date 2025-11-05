@@ -1,0 +1,52 @@
+{
+    "region_map": {
+        "0": "central",
+        "1": "east",
+        "2": "north",
+        "3": "northeast",
+        "4": "south",
+        "5": "west"
+    },
+    "soil_type_map": {
+        "0": "alluvial",
+        "1": "black (regur)",
+        "2": "laterite",
+        "3": "marshy/peaty",
+        "4": "red"
+    },
+    "source_map": {
+        "0": "canal",
+        "1": "micro (drip/sprinkler)",
+        "2": "other sources",
+        "3": "other well",
+        "4": "tank",
+        "5": "tube well"
+    },
+    "season_map": {
+        "0": "kharif",
+        "1": "rabi",
+        "2": "zaid"
+    },
+    "crop_map": {
+        "0": "bajra (pearl millet)",
+        "1": "chickpea (gram)",
+        "2": "cotton",
+        "3": "cucumber",
+        "4": "groundnut",
+        "5": "jute",
+        "6": "maize",
+        "7": "moong",
+        "8": "mustard",
+        "9": "onion",
+        "10": "pigeonpea (arhar)",
+        "11": "potato",
+        "12": "rice (paddy)",
+        "13": "sorghum (jowar)",
+        "14": "soybean",
+        "15": "sugarcane",
+        "16": "tomato",
+        "17": "urad",
+        "18": "watermelon",
+        "19": "wheat"
+    }
+}

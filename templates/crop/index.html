@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crop Recommendation — Input</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-image: url('https://images.unsplash.com/photo-1500595046743-ff2a7e8cbe2d?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .glass { background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); }
+    .model-card input:checked + .card {
+      border-color: #16a34a;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.12);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-start justify-center p-6">
+  <div class="w-full max-w-5xl">
+    <header class="glass rounded-xl p-6 shadow mb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-lg bg-green-600 flex items-center justify-center text-white text-xl font-bold">CR</div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-800">Crop Recommendation</h1>
+          <p class="text-sm text-gray-600 mt-1">Provide the farm conditions below to get crop suggestions.</p>
+        </div>
+        <div class="ml-auto">
+          <a href="{{ url_for('home') }}" class="text-sm px-3 py-2 rounded bg-gray-100 border">Back</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="glass rounded-xl p-6 shadow">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="mb-4 p-4 rounded border-l-4 border-red-500 bg-red-50 text-red-700">
+            {% for message in messages %}
+              <div class="text-sm">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Prediction method <span class="text-red-600">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {% for model in model_options %}
+                <label class="model-card">
+                  <input type="radio" name="model_choice" value="{{ model }}" class="hidden" {% if loop.first %}checked{% endif %} />
+                  <div class="card cursor-pointer rounded-lg border p-4 flex flex-col items-start gap-2 transition-transform">
+                    <div class="flex items-center gap-3">
+                      <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-lg font-semibold text-gray-700">{{ model[0] }}</div>
+                      <div>
+                        <div class="text-base font-semibold text-gray-800">{{ model }}</div>
+                        <div class="text-xs text-gray-500 mt-1">
+                          {% if model == 'XGBoost' %}
+                            Fast and accurate gradient boosting
+                          <!-- {% elif model == 'LightGBM' %}
+                            Lightweight, high-performance boosting -->
+                          {% elif model == 'RandomForest' %}
+                            Robust ensemble baseline
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Mandatory inputs -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700">Region <span class="text-red-600">*</span></label>
+            <div class="flex items-center">
+              <select name="region" required class="mt-1 w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-200">
+                {% for id, name in region_map.items() %}
+                  <option value="{{ id }}">{{ name }}</option>
+                {% endfor %}
+              </select>
+              <button type="button" onclick="openRegionModal()" class="ml-2 text-blue-500 hover:underline">Select by State</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700">Season <span class="text-red-600">*</span></label>
+            <select name="season" required class="mt-1 w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-200">
+              {% for id, name in season_map.items() %}
+                <option value="{{ id }}">{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700">Soil Type <span class="text-red-600">*</span></label>
+            <div class="flex items-center">
+              <select name="soil_type" required class="mt-1 w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-200">
+                {% for id, name in soil_type_map.items() %}
+                  <option value="{{ id }}">{{ name }}</option>
+                {% endfor %}
+              </select>
+              <button type="button" onclick="openSoilModal()" class="ml-2 text-blue-500 hover:underline">View Photos</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700">Soil pH <span class="text-red-600">*</span></label>
+            <input name="ph_mean" type="number" step="0.1" min="4.0" max="9.0" required class="mt-1 w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-200" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700">Rainfall (mm) <span class="text-red-600">*</span></label>
+            <input name="rainfall_mm" type="number" step="1" required class="mt-1 w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-200" />
+          </div>
+
+          <div class="md:col-span-2">
+            <button type="button" id="toggle-advanced" class="w-full text-left p-3 rounded-lg border bg-gray-50 hover:bg-gray-100">
+              <span class="font-semibold">Advanced options </span>
+              <span class="text-sm text-gray-500 block mt-1">Provide additional inputs to improve predictions (optional)</span>
+            </button>
+          </div>
+
+          <div id="advanced-panel" class="md:col-span-2 hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Organic Carbon (%)</label>
+                <input name="organic_carbon_pct" type="number" step="0.1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Nitrogen (kg/ha)</label>
+                <input name="available_n_kg_per_ha" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Phosphorus (kg/ha)</label>
+                <input name="available_p_kg_per_ha" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Potassium (kg/ha)</label>
+                <input name="available_k_kg_per_ha" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">EC (dS/m)</label>
+                <input name="ec_ds_per_m" type="number" step="0.1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Soil moisture (%)</label>
+                <input name="soil_moisture_pct" type="number" step="0.1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Water source</label>
+                <select name="source" class="mt-1 w-full p-3 border rounded-lg">
+                  <option value="">Select (optional)</option>
+                  {% for id, name in source_map.items() %}
+                    <option value="{{ id }}">{{ name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Irrigated area (kha)</label>
+                <input name="irrigated_area_kha" type="number" step="0.1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Temperatures (°C)</label>
+                <div class="flex gap-2 mt-1">
+                  <input name="tmin_c" placeholder="min" type="number" step="0.1" class="w-1/3 p-3 border rounded-lg" />
+                  <input name="tmean_c" placeholder="avg" type="number" step="0.1" class="w-1/3 p-3 border rounded-lg" />
+                  <input name="tmax_c" placeholder="max" type="number" step="0.1" class="w-1/3 p-3 border rounded-lg" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Sowing start (DOY)</label>
+                <input name="sowing_start" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Sowing end (DOY)</label>
+                <input name="sowing_end" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Harvest start (DOY)</label>
+                <input name="harvest_start" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700">Harvest end (DOY)</label>
+                <input name="harvest_end" type="number" step="1" class="mt-1 w-full p-3 border rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full bg-green-600 text-white p-4 rounded-lg text-lg font-semibold hover:bg-green-700">Get Crop Recommendation</button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="mt-6 text-center text-sm text-gray-500">
+      <div class="glass rounded p-3">If you only have basic inputs, leave optional fields blank — system will use regional defaults.</div>
+    </footer>
+  </div>
+
+  <div id="soil-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="glass rounded-xl p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4">Select Soil Type by Photo</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="cursor-pointer p-4 border rounded-lg hover:bg-gray-50" onclick="selectSoil('alluvial')">
+          <img src="{{ url_for('static', filename='Alluvial.jpg') }}" alt="Alluvial Soil" class="w-32 h-32 object-cover rounded mx-auto mb-2">
+          <p class="text-center font-semibold">Alluvial</p>
+          <p class="text-xs text-gray-600">Light grey, sandy, fertile—soft and loamy, common in river plains.</p>
+        </div>
+        <div class="cursor-pointer p-4 border rounded-lg hover:bg-gray-50" onclick="selectSoil('laterite')">
+          <img src="{{ url_for('static', filename='Laterite.jpg') }}" alt="Laterite Soil" class="w-32 h-32 object-cover rounded mx-auto mb-2">
+          <p class="text-center font-semibold">Laterite</p>
+          <p class="text-xs text-gray-600">Reddish-brown, hard when dry—gravelly, found in high-rainfall hills.</p>
+        </div>
+        <div class="cursor-pointer p-4 border rounded-lg hover:bg-gray-50" onclick="selectSoil('marshy')">
+          <img src="{{ url_for('static', filename='MarshyPeaty.jpg') }}" alt="Marshy/Peaty Soil" class="w-32 h-32 object-cover rounded mx-auto mb-2">
+          <p class="text-center font-semibold">Marshy/Peaty</p>
+          <p class="text-xs text-gray-600">Dark, spongy, waterlogged—earthy smell, sticky when wet.</p>
+        </div>
+        <div class="cursor-pointer p-4 border rounded-lg hover:bg-gray-50" onclick="selectSoil('red')">
+          <img src="{{ url_for('static', filename='red.jpg') }}" alt="Red Soil" class="w-32 h-32 object-cover rounded mx-auto mb-2">
+          <p class="text-center font-semibold">Red</p>
+          <p class="text-xs text-gray-600">Brick-red, porous—crumbly, iron-rich, common in plateaus.</p>
+        </div>
+        <div class="cursor-pointer p-4 border rounded-lg hover:bg-gray-50" onclick="selectSoil('black')">
+          <img src="{{ url_for('static', filename='Black.jpg') }}" alt="Black (Regur) Soil" class="w-32 h-32 object-cover rounded mx-auto mb-2">
+          <p class="text-center font-semibold">Black (Regur)</p>
+          <p class="text-xs text-gray-600">Deep black, clayey—cracks when dry, ideal for cotton.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('soil-modal')" class="mt-4 w-full bg-red-600 text-white p-2 rounded-lg">Close</button>
+    </div>
+  </div>
+
+  <div id="region-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="glass rounded-xl p-6 w-full max-w-md">
+      <h2 class="text-xl font-bold mb-4">Select Region by State</h2>
+      <select id="state-select" class="w-full p-3 border rounded-lg mb-4 focus:ring-2 focus:ring-green-200" onchange="updateRegionSuggestion()">
+        <option value="">Select a State/UT</option>
+        <option value="andhra_pradesh">Andhra Pradesh</option>
+        <option value="arunachal_pradesh">Arunachal Pradesh</option>
+        <option value="assam">Assam</option>
+        <option value="bihar">Bihar</option>
+        <option value="chhattisgarh">Chhattisgarh</option>
+        <option value="goa">Goa</option>
+        <option value="gujarat">Gujarat</option>
+        <option value="haryana">Haryana</option>
+        <option value="himachal_pradesh">Himachal Pradesh</option>
+        <option value="jharkhand">Jharkhand</option>
+        <option value="karnataka">Karnataka</option>
+        <option value="kerala">Kerala</option>
+        <option value="madhya_pradesh">Madhya Pradesh</option>
+        <option value="maharashtra">Maharashtra</option>
+        <option value="manipur">Manipur</option>
+        <option value="meghalaya">Meghalaya</option>
+        <option value="mizoram">Mizoram</option>
+        <option value="nagaland">Nagaland</option>
+        <option value="odisha">Odisha</option>
+        <option value="punjab">Punjab</option>
+        <option value="rajasthan">Rajasthan</option>
+        <option value="sikkim">Sikkim</option>
+        <option value="tamil_nadu">Tamil Nadu</option>
+        <option value="telangana">Telangana</option>
+        <option value="tripura">Tripura</option>
+        <option value="uttar_pradesh">Uttar Pradesh</option>
+        <option value="uttarakhand">Uttarakhand</option>
+        <option value="west_bengal">West Bengal</option>
+        <option value="andaman_nicobar">Andaman & Nicobar Islands</option>
+        <option value="chandigarh">Chandigarh</option>
+        <option value="dadra_nagar_haveli">Dadra & Nagar Haveli and Daman & Diu</option>
+        <option value="delhi">Delhi</option>
+        <option value="lakshadweep">Lakshadweep</option>
+        <option value="puducherry">Puducherry</option>
+      </select>
+      <p id="region-suggestion" class="text-sm text-gray-600 mb-4">Suggested Region: None</p>
+      <button type="button" onclick="selectRegion()" class="w-full bg-green-600 text-white p-2 rounded-lg">Confirm Selection</button>
+      <button type="button" onclick="closeModal('region-modal')" class="mt-2 w-full bg-red-600 text-white p-2 rounded-lg">Close</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('toggle-advanced').addEventListener('click', function () {
+      const panel = document.getElementById('advanced-panel');
+      panel.classList.toggle('hidden');
+      panel.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+    document.querySelectorAll('.model-card').forEach(function(label){
+      label.addEventListener('click', function(e){
+        const input = this.querySelector('input[type="radio"]');
+        if (input) { input.checked = true; }
+      });
+    });
+
+    function openSoilModal() {
+      document.getElementById('soil-modal').classList.remove('hidden');
+      document.querySelectorAll('#soil-modal img').forEach(img => {
+        img.onerror = () => console.log(`Image failed to load: ${img.src}`);
+      });
+    }
+    function openRegionModal() {
+      document.getElementById('region-modal').classList.remove('hidden');
+    }
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function selectSoil(type) {
+      const soilTypeSelect = document.querySelector('select[name="soil_type"]');
+      const soilOptions = {
+        'alluvial': Array.from(soilTypeSelect.options).find(opt => opt.text.toLowerCase().includes('alluvial')),
+        'laterite': Array.from(soilTypeSelect.options).find(opt => opt.text.toLowerCase().includes('laterite')),
+        'marshy': Array.from(soilTypeSelect.options).find(opt => opt.text.toLowerCase().includes('marshy') || opt.text.toLowerCase().includes('peaty')),
+        'red': Array.from(soilTypeSelect.options).find(opt => opt.text.toLowerCase().includes('red')),
+        'black': Array.from(soilTypeSelect.options).find(opt => opt.text.toLowerCase().includes('black') || opt.text.toLowerCase().includes('regur'))
+      };
+      if (soilOptions[type]) {
+        soilTypeSelect.value = soilOptions[type].value;
+      }
+      closeModal('soil-modal');
+    }
+
+    const regionMap = {
+      'andhra_pradesh': 'South', 'karnataka': 'South', 'kerala': 'South', 'tamil_nadu': 'South', 'telangana': 'South',
+      'goa': 'West', 'gujarat': 'West', 'maharashtra': 'West', 'dadra_nagar_haveli': 'West',
+      'chhattisgarh': 'Central', 'madhya_pradesh': 'Central', 'odisha': 'Central',
+      'haryana': 'North', 'himachal_pradesh': 'North', 'punjab': 'North', 'rajasthan': 'North', 'uttarakhand': 'North', 'uttar_pradesh': 'North', 'chandigarh': 'North', 'delhi': 'North',
+      'arunachal_pradesh': 'Northeast', 'assam': 'Northeast', 'manipur': 'Northeast', 'meghalaya': 'Northeast', 'mizoram': 'Northeast', 'nagaland': 'Northeast', 'sikkim': 'Northeast', 'tripura': 'Northeast',
+      'bihar': 'East', 'jharkhand': 'East', 'west_bengal': 'East', 'andaman_nicobar': 'East', 'puducherry': 'East', 'lakshadweep': 'South'
+    };
+    function updateRegionSuggestion() {
+      const state = document.getElementById('state-select').value;
+      const suggestion = regionMap[state] || 'None';
+      document.getElementById('region-suggestion').textContent = `Suggested Region: ${suggestion}`;
+    }
+    function selectRegion() {
+      const state = document.getElementById('state-select').value;
+      if (state && regionMap[state]) {
+        const regionSelect = document.querySelector('select[name="region"]');
+        const option = Array.from(regionSelect.options).find(opt => opt.text === regionMap[state]);
+        if (option) {
+          regionSelect.value = option.value;
+        }
+      }
+      closeModal('region-modal');
+    }
+  </script>
+</body>
+</html>

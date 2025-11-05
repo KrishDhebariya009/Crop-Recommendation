@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Farm Tools — Landing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-image: url('https://images.unsplash.com/photo-1500595046743-ff2a7e8cbe2d?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-attachment: fixed;
+    }
+    .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(6px); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-4xl">
+    <header class="glass rounded-xl p-6 shadow mb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-lg bg-green-600 flex items-center justify-center text-white font-bold text-xl">CR</div>
+        <div>
+          <h1 class="text-2xl font-extrabold text-gray-800">Farm Tools</h1>
+          <p class="text-sm text-gray-600 mt-1">Crop Recommendation and Selling Time Recommendation — single entry point.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <a href="{{ url_for('crop_index') }}" class="block glass rounded-xl p-6 shadow hover:shadow-lg border-2 border-green-600 transition">
+        <h2 class="text-xl font-semibold text-gray-800">Crop Recommendation</h2>
+        <p class="text-sm text-gray-600 mt-2">Recommend the best crop(s) to plant based on region, soil and weather inputs. (Model-backed)</p>
+        <p class="mt-4 text-sm text-gray-500">Click to provide inputs and get the top recommended crops.</p>
+      </a>
+
+      <a href="{{ url_for('sell_index') }}" class="block glass rounded-xl p-6 shadow hover:shadow-lg border-2 border-gray-200 transition">
+        <h2 class="text-xl font-semibold text-gray-800">Crop Selling Time Recommendation</h2>
+        <p class="text-sm text-gray-600 mt-2">Decide whether to sell now or wait, based on market and crop seasonality.</p>
+        <p class="mt-4 text-sm text-gray-500">Click to open the selling-time tool (provide crop, state and price inputs).</p>
+      </a>
+    </main>
+
+    <footer class="mt-6 text-center text-sm text-gray-500">
+      <div class="glass rounded p-3">Tip: For faster results, fill only mandatory fields — optional fields improve precision.</div>
+    </footer>
+  </div>
+</body>
+</html>
